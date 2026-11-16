@@ -75,7 +75,7 @@ export default class BranchReview extends View {
       try {
         const repo = await loadRepo(cwd, on, this.dismissed);
         if (contextKey() !== context) return;
-        if (repo.error) { this.reset(); this.root = repo.root ?? null; this.error = repo.error; return; }
+        if (repo.error) { this.reset(); this.root = repo.root ?? null; this.on = on; this.error = repo.error; return; }
         const { cleanup, ...state } = repo;
         if (this.busy !== "cleanup") this.cleanup = cleanup;
         Object.assign(this, state, { on, error: null });
