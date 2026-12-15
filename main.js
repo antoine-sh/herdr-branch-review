@@ -6,7 +6,7 @@ import { loadRepo, commitFiles, diffLines } from "./git.js";
 import * as ops from "./ops.js";
 import { generateMessage } from "./message.js";
 import { diffRows, diffWidth, diffPane } from "./diff.js";
-import { header, commitList, fileSections, notices, footer } from "./ui.js";
+import { header, status, commitList, fileSections, notices, footer } from "./ui.js";
 
 // Branch review: every commit and change of this worktree's branch against local main.
 // This file holds the panel's state and how it changes; reading git is in git.js, changing it in ops.js,
@@ -301,7 +301,8 @@ export default class BranchReview extends View {
     return v_flex().id("branch-review").track_focus(this.focus).on_key_down((e, cx) => { if (e.key === "enter" && !this.typing && this.open) { cx.stop_propagation(); this.openInNvim(); } })
       .size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).border_1().border_color(t.border).text_color(t.foreground).text_size(13)
       .child(header(this, t))
-      .child(commitList(this, t))
+      .children(status(this, t))
+      .children(commitList(this, t))
       .children(fileSections(this, t))
       .child(diffPane(this, t))
       .children(notices(this, t))

@@ -28,8 +28,8 @@ It follows the focused space, so in a worktree-per-task workflow it always shows
 
 | Section | What it shows |
 |---|---|
-| 🕒 **Committed** | The commits between the merge-base with local `main` (or `master`) and `HEAD`, drawn as a timeline. Click one to see only its files and diff; click it again to go back to the whole branch. |
-| 🗂️ **Staged changes / Changes** | The same split as VS Code. Stage, unstage or discard a file, or all of them at once. Untracked files are included. |
+| 🕒 **Commits** | The commits between the merge-base with local `main` (or `master`) and `HEAD`. Click one to see its hash, author, files and diff; click it again to go back to the whole branch. |
+| 🗂️ **Staged / Changes** | The same split as VS Code. Point at a file to stage, unstage or discard it, or at a heading to do it to all. Untracked files are included. |
 | 🎨 **Diff viewer** | Line-numbered, colored, virtualized and horizontally scrollable, so large diffs stay smooth. |
 
 ### 📝 Committing
@@ -42,8 +42,8 @@ It follows the focused space, so in a worktree-per-task workflow it always shows
 
 ### 🔄 Syncing with upstream
 
-- 📡 **Fetch**: runs `git fetch` in the background at most every 5 minutes per repository, and on demand with the `↻ Fetch` button. It only updates `origin/*`, never your files.
-- 🏷️ **Behind badge**: `↓N upstream` shows when the current branch is behind its upstream.
+- 📡 **Fetch**: runs `git fetch` in the background at most every 5 minutes per repository, and on demand with the refresh icon. It only updates `origin/*`, never your files.
+- 🏷️ **Behind badge**: `↓N` shows when the current branch is behind its upstream.
 - 🔘 **Pull / Push (on `main`)**: when the current branch is `main` (or `master`), the merge button becomes a state button:
 
   | State | Button | Runs |
@@ -51,7 +51,7 @@ It follows the focused space, so in a worktree-per-task workflow it always shows
   | ⬇️ Behind upstream | `Pull main` | `git pull --ff-only` (disabled while there are uncommitted changes) |
   | ⬆️ Ahead of upstream | `Push main (N)` | `git push` |
   | ↔️ Diverged | 🔴 `Diverged: pull & merge` | `git pull --no-rebase --no-edit`; on conflicts the merge is aborted and `main` is left untouched |
-  | ✅ In sync | disabled | nothing to pull or push |
+  | ✅ In sync | hidden | nothing to pull or push |
 
 ### 🔀 Merging to `main`
 
@@ -60,7 +60,7 @@ One click merges the branch into local `main`, with no confirmation.
 - If `main` is checked out in another worktree, the merge runs **there**; otherwise only a **fast-forward** is done.
 - A failed merge is aborted and the reason shown.
 - On success, the result stays above the commit box: commits merged, the new `main` head and the diffstat.
-- Disabled while there are uncommitted changes.
+- Hidden while there are uncommitted changes or nothing to merge.
 - 🧹 **Worktree cleanup**: whenever a linked worktree's branch is fully merged into `main` (by this mod, a terminal or an agent) and nothing is pending, a bar offers to delete the branch and remove the worktree (`git worktree remove`, `git branch -d`). Both are non-forcing, so they refuse if anything is left uncommitted. A locked worktree (e.g. held by an agent session) shows its lock reason, and Delete unlocks it first. Keep hides the offer for that branch.
 
 ### ⚡ Everyday
@@ -70,7 +70,7 @@ One click merges the branch into local `main`, with no confirmation.
 - 🧠 **Per-space memory**: each space keeps its own selection and open file when you switch away and back.
 
 > [!NOTE]
-> ⚠️ Destructive buttons (`⟲` discard, `Discard all`) need **two clicks within one second**.
+> ⚠️ Destructive buttons (`⟲` discard, for one file or all) need **two clicks within one second**.
 
 ---
 
@@ -144,9 +144,9 @@ herdr-app do mod.open --name branch-review
 | `ops.js` | changing the repository (stage, discard, commit, merge, pull, push, worktree removal) |
 | `message.js` | AI commit message from the staged diff (`claude -p --model haiku`) |
 | `diff.js` | diff lines → numbered rows, and the diff pane |
-| `ui.js` | the rest of the panel: header, commit timeline, file lists, notices, footer |
+| `ui.js` | the rest of the panel: header, commit list, file lists, notices, footer |
 | `mod.json` | placement (`none`) |
-| `ai.svg`, `review.svg` | icons |
+| `ai.svg`, `refresh.svg`, `review.svg` | icons |
 | `gpui-kit.d.ts`, `jsconfig.json` | editor types, rewritten by Herdr on start (safe to git-ignore) |
 
 ---
