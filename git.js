@@ -40,15 +40,18 @@ export async function loadRepo(cwd, on, dismissed) {
   // Local main (or master), never origin/*.
   let base = null;
   for (const b of ["main", "master"]) if ((await git(["rev-parse", "--verify", "--quiet", `refs/heads/${b}`])).code === 0) { base = b; break; }
-  if (!base) return { root, error: "No local main or master branch" };
   const br = await git(["branch", "--show-current"]);
-  const mb = await git(["merge-base", base, "HEAD"]);
-  if (mb.code !== 0) throw new Error(mb.stderr.trim() || "no merge base");
-  const mbSha = mb.stdout.trim();
-  const behind = await git(["rev-list", "--count", `HEAD..${base}`]);
+  // No main/master (stacked branches, say): still show the pending changes, just no committed list.
+  let mbSha = null, behind = { stdout: "0" };
+  if (base) {
+    const mb = await git(["merge-base", base, "HEAD"]);
+    if (mb.code !== 0) throw new Error(mb.stderr.trim() || "no merge base");
+    mbSha = mb.stdout.trim();
+    behind = await git(["rev-list", "--count", `HEAD..${base}`]);
+  }
   const ahead = await git(["rev-list", "--count", "@{u}..HEAD"]); // fails without an upstream: unknown
   const upBehind = await git(["rev-list", "--count", "HEAD..@{u}"]);
-  const log = await git(["log", "--no-color", "--format=%H%x1f%h%x1f%s%x1f%an%x1f%ar", `${mbSha}..HEAD`]);
+  const log = base ? await git(["log", "--no-color", "--format=%H%x1f%h%x1f%s%x1f%an%x1f%ar", `${mbSha}..HEAD`]) : { code: 0, stdout: "" };
   if (log.code !== 0) throw new Error(log.stderr);
   const commits = log.stdout.split("\n").filter(Boolean).slice(0, 500).map((l) => {
     const [sha, short, subject, author, when] = l.split("\x1f");
@@ -71,7 +74,7 @@ export async function loadRepo(cwd, on, dismissed) {
   // offer to remove it, however it was merged (this mod, a terminal, an agent).
   const name = br.stdout.trim();
   let cleanup = null;
-  if (name && name !== base && !commits.length && !ents.length && !dismissed.has(`${root}\n${name}`)) {
+  if (base && name && name !== base && !commits.length && !ents.length && !dismissed.has(`${root}\n${name}`)) {
     const [gitDir, common] = (await git(["rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"])).stdout.trim().split("\n");
     const own = gitDir && common && gitDir !== common ? (await git(["reflog", "show", "--format=%H", `refs/heads/${name}`])).stdout.split("\n").filter(Boolean).length : 0;
     if (own > 1) {

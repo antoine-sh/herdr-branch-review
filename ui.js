@@ -60,7 +60,7 @@ export function commitList(v, t) {
               .child(div().absolute().top(18).left(0).w(10).h(10).rounded(5).border_2().border_color(t.accent).bg(v.sel === c.sha ? t.accent : t.background)))
             .child(v_flex().flex_1().min_w(0).child(div().truncate().child(c.subject))
               .child(h_flex().gap(8).text_size(11).text_color(t.dim).child(div().text_color(t.accent).font_family("JetBrains Mono").child(c.short)).child(div().truncate().child(c.author)).child(div().flex_none().child(c.when))))))
-        .when(!commits.length, () => empty(t, v.error || (v.loading ? "Loading…" : v.base ? `No commits ahead of ${v.base}` : "No folder"))))
+        .when(!commits.length, () => empty(t, v.error || (v.loading ? "Loading…" : v.base ? `No commits ahead of ${v.base}` : v.root ? "No local main or master branch" : "No folder"))))
       .child(Scrollbar.vertical("br-commits").absolute().inset_0()));
 }
 
